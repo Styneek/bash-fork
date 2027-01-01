@@ -8,6 +8,10 @@
 #include <time.h>
 
 int main(int argc, char *argv[]) {
+    if (argc < 2 || atoi(argv[1]) < 1) {
+        fprintf(stderr, "Uzycie: %s liczba_procesow\n", argv[0]);
+        return 1;
+    }
     int N = atoi(argv[1]);
 
     mkfifo("fifo", 0666);
@@ -29,13 +33,13 @@ int main(int argc, char *argv[]) {
             exit(0);
         }
     }
-    int fdCzytam = open("fifo", O_RDONLY);
+    int fdCzytam = open("fifo", O_RDWR);
     int suma = 0;
     int pidDziecka;
     int liczba;
 
     FILE *fifo = fdopen(fdCzytam, "r");
-    for (int i = 0; i <= N; i++) {
+    for (int i = 0; i < N; i++) {
         if (fscanf(fifo, "%d %d", &pidDziecka, &liczba) == 2) {
             printf("Odebrano od PID %d: %d\n", pidDziecka, liczba);
             suma += liczba;
@@ -46,7 +50,7 @@ int main(int argc, char *argv[]) {
 
     close(fdCzytam);
 
-    for (int i = 0; i <= N; i++) {
+    for (int i = 0; i < N; i++) {
         wait(NULL);
     }
     unlink("fifo");
