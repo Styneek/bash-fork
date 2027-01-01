@@ -1,0 +1,3 @@
+*.out
+*.fifo
+.DS_Store
